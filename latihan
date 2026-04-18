@@ -1,0 +1,47 @@
+class BaseView:
+    def dispatch(self, request, *args, **kwargs):
+        print("🌐 BaseView: eksekusi terakhir")
+        return "Selesai"
+
+class LoginRequiredMixin:
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            raise Exception("User harus login terlebih dahulu")
+        print("✅ Login berhasil dicek")
+        return super().dispatch(request, *args, **kwargs)
+
+class PermissionRequiredMixin:
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.has_permission("akses_fitur"):
+            raise Exception("User tidak memiliki izin")
+        print("✅ Permission berhasil dicek")
+        return super().dispatch(request, *args, **kwargs)
+
+class MVView(LoginRequiredMixin, PermissionRequiredMixin, BaseView):
+    def dispatch(self, request, *args, **kwargs):
+        print("🚀 MVView dijalankan")
+        return super().dispatch(request, *args, **kwargs)
+
+# -----------------------------
+# Simulasi request dan user
+# -----------------------------
+class User:
+    def __init__(self, authenticated, izin):
+        self.is_authenticated = authenticated
+        self._izin = izin
+
+    def has_permission(self, perm):
+        return self._izin
+
+class Request:
+    def __init__(self, user):
+        self.user = user
+
+# Buat user yang login dan punya izin
+user = User(authenticated=True, izin=True)
+request = Request(user)
+
+# Jalankan view
+view = MVView()
+print(view.dispatch(request))
+
